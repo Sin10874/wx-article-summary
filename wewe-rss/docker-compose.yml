@@ -1,0 +1,20 @@
+version: '3'
+
+services:
+  wewe-rss:
+    image: cooderl/wewe-rss:latest
+    container_name: wewe-rss
+    restart: always
+    ports:
+      - "4000:4000"
+    environment:
+      # 数据库配置（使用 SQLite）
+      - DATABASE_TYPE=sqlite
+      # 服务公网地址（部署后修改为你的域名）
+      - SERVER_ORIGIN_URL=https://rss.your-domain.com
+      # 管理界面访问密码
+      - AUTH_CODE=your-secret-code
+      # 定时更新间隔（分钟）
+      - FEED_UPDATE_INTERVAL=30
+    volumes:
+      - ./data:/app/data

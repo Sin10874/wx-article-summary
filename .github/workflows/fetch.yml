@@ -1,0 +1,33 @@
+name: Fetch Articles
+
+on:
+  schedule:
+    # 每 2 小时执行一次（UTC 时间）
+    - cron: '0 */2 * * *'
+  workflow_dispatch: # 支持手动触发
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger fetch articles API
+        run: |
+          response=$(curl -s -w "\n%{http_code}" -X POST \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            ${{ secrets.VERCEL_URL }}/api/fetch-articles)
+
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | sed '$d')
+
+          echo "Response: $body"
+          echo "HTTP Code: $http_code"
+
+          if [ "$http_code" != "200" ]; then
+            echo "Request failed with status $http_code"
+            exit 1
+          fi
+
+      - name: Log completion
+        run: echo "Articles fetch completed at $(date)"
